@@ -16,7 +16,7 @@ maven {
 }
 ```
 
-In your your _build.gradle_ (Module: app), add the following lines in the dependencies block code:
+In your _build.gradle_ (Module: app), add the following lines in the dependencies block code:
 
 ```
 dependencies {
@@ -27,7 +27,7 @@ dependencies {
 
 If you want to develop Android applications by including the code source, you must first download the library on the main git page. After downloading the zip code, the library can be added automatically via Gradle by adding the following instructions.
 
-In your your _build.gradle_ (Module: app), add the following line in the dependencies block code:
+In your _build.gradle_ (Module: app), add the following line in the dependencies block code:
 
 ```
 dependencies {
@@ -43,17 +43,29 @@ include ':adhoclibrary'
 project (':adhoclibrary').projectDir = new File('/Users/your_repository/AdHocLib/adhoclibrary')
 ```
 
+Add also the Jackson (json) dependencies in your _build.gradle_ (Module: app) file:
+
+```
+dependencies {
+    //...
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.8.8'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.8.8'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.8.8'
+    //...
+}
+``` 
+
 ## 2. Documentation
 
-After a successful installation, your are able to use the functions provided by the library. Its API is very simple. It uses callback to manage notification and is based on a concurrency architecture. It supports Bluetooth and Wi-Fi Direct technologies. In the case of Wi-Fi Direct, it does not support multi-hop communications (and mesh network) however, the library allows to circumvent this problem by providing a hybrid approach via Bluetooth. In other words, several group of Wi-Fi Direct devices can be interconnected by Bluetooth connection. Multi-hops connection are managed by the AODV routing protocol. 
+After a successful installation, your are able to use the functions provided by the library. Its API is very simple. It uses callback to manage notification and is based on a concurrency architecture. It supports Bluetooth and Wi-Fi Direct technologies. In the case of Wi-Fi Direct, it does not support multi-hop communications (and mesh network) however, the library allows to circumvent this problem by providing a hybrid approach via Bluetooth. In other words, several groups of Wi-Fi Direct devices can be interconnected by Bluetooth connections. Multi-hop connections are managed by the AODV routing protocol. 
 
-Regarding APIs, all the communications are managed by the _TransferManager_ class. This class is a wrapper that manages and encapsulates Wi-Fi Direct and Bluetooth technologies. In order to establish ad communication, you need to instantiate a _TransferManager_ object:
+Regarding APIs, all the communications are handled by the _TransferManager_ class. This class is a wrapper that manages and encapsulates Wi-Fi Direct and Bluetooth technologies. In order to establish ad hoc communication, you need to instantiate a _TransferManager_ object:
 
 ```java
 TransferManager = new TransferManager(boolean verbose, ListenerApp listenerApp)
 ```
 
-Its constructor takes two arguments. The first argument allows to enable debug/verbose mode in the logcat console. In verbose mode, the classname is always displayed to see the roadmap of process. The second argument is the callback listener to handle specific events. These ones are the following:
+This constructor takes two arguments. The first argument allows to enable debug/verbose mode in the logcat console. In verbose mode, the classname is always displayed to see the roadmap of process. The second argument is the callback listener to handle specific events. These ones are the following:
 
 ```java
 ListenerApp listenerApp = new ListenerApp() {
@@ -95,7 +107,7 @@ ListenerApp listenerApp = new ListenerApp() {
 });
 ```
 
-The _AdHocDevice_ class represents the main object to manage remote peer device. This classes contains several fields such as remote device's MAC address, remote device's name, device's type (Bluetooth or Wi-Fi) and a label. This one is a unique address which identifies a given mobile. By default, it is represented by a 128-bit UUID but it can be manually defined. The process to do it, will be explain further in the document.  
+The _AdHocDevice_ class represents the main object to manage remote peer device. This classes contains several fields such as remote device's MAC address, remote device's name, device's type (Bluetooth or Wi-Fi) and a label. This one is a unique address which identifies a given mobile. By default, it is represented by a 128-bit UUID but it can be manually defined. The procedure to do it, will be explained further in the document.  
 
 Concerning the _PDU_ field this one represents a generic object which is exchanged across the network. If you pass a custom object/class, this class needs to implement the Serializable Interface. 
 
@@ -105,9 +117,9 @@ After having instantiated a _TransferManager_ object, you can either launch the 
 transferManager.start(Context context);
 ```
 
-In this case, you need to pass a _Context_ which represents the current context. It can be obtained by the `getApplicationContext()` method. In contrast, if you want bring some configurations to the library, you must update or provide a _Config_ object. 
+In this case, you need to pass a _Context_ which represents the current context. It can be obtained by the `getApplicationContext()` method. In contrast, if you want to add some configurations to the library, you must update or provide a _Config_ object. 
 
-This object contains several methods to update library behavior. For instance, you can define the number of threads (for incoming connections), the listening port, the number of attempts, the transport protocol (for Wi-Fi Direct) and so on. By passing a Config object to this layer, changes will be automatically reflected at the lower layers. In order to avoid incorrect configurations, exceptions have been defined. The following snippet gives an example of custom configuration:
+This object contains several methods to update the library behavior. For instance, you can define the number of threads (for incoming connections), the listening port, the number of attempts, the transport protocol (for Wi-Fi Direct) and so on. By passing a Config object to this layer, changes will be automatically reflected at the lower layers. In order to avoid incorrect configurations, exceptions have been defined. The following snippet gives an example of custom configuration:
 
 ```java
 // Config the library (optional)
@@ -118,7 +130,7 @@ transferManager.getConfig().setJson(false);
 transferManager.start(getApplicationContext());
 ```
 
-After initializing the library behavior, you can manage choose which technology used to communicate. By default, services of the library are automatically started according to the enabled technology. In other words, if bluetooth is enabled, the library will automatically handle all process related Bluetooth communication. If you want to enable manually the service, you can use respectively the ```enableWifi(...)``` and ```enableBluetooth(...)``` methods.
+After initializing the library behavior, you can choose which technology to communicate. By default, services of the library are automatically started according to the enabled technology. In other words, if Bluetooth is enabled, the library will automatically handle all process related to Bluetooth communication. If you want to enable manually the service, you can use respectively the ```enableWifi(...)``` and ```enableBluetooth(...)``` methods.
 
 Before communicate with remote device, you must discover them. In order to do this, you must use the discovery method of the _TransferManager_ class:
 
@@ -158,7 +170,7 @@ When the discovery is finished, you are now able to connect and exchange data wi
 void connect(AdHocDevice adHocDevice);
 ```
 
-This method takes as argument a _AdHocDevice_ object which represents a remote device. When this method is called, the result will be handled by the _ListenerApp_ depending the status of the connection (succeeded or failed). In the case of the devices are not paired, a dialog box appears to establish the pairing between them. If it is already the case, this dialog box does not appear. 
+This method takes as argument an _AdHocDevice_ object which represents a remote device. When this method is called, the result will be handled by the _ListenerApp_ depending the status of the connection (succeeded or failed). In the case of the devices are not paired, a dialog box appears to establish the pairing between them. If it is already the case, this dialog box does not appear. 
 
 Once, the connection is established, you can send data to the remote node by using the send method:
 
@@ -166,9 +178,9 @@ Once, the connection is established, you can send data to the remote node by usi
 void sendMessageTo(Object message, AdHocDevice adHocDevice);
 ```
 
-This method takes the a generic input object to send across the network. The _AdHocDevice_ parameter represents the device (destination) which must receive the packet. There exist also others methods to send data such as ```broadcast``` which respectively sends the message to all the directly connected nodes.
+This method takes a generic input object to send across the network. The _AdHocDevice_ parameter represents the device (destination) which must receive the packet. There exist also others methods to send data such as ```broadcast``` which respectively sends the message to all the directly connected nodes.
 
-Concerning multi-hop communications, the library allows to manage it via an hybrid approach. Indeed, due to API limitations, Wi-Fi Direct does not support multipoint communications, however the library allows to connect several Wi-Fi groups by Bluetooth connections. To send a message to a node which is not directly connected, you must not change anything. The library automatically handles this scheme thanks to the AODV protocol. However you need to provide the remote destination node. There exist two approaches: either you define yourself the label address of the nodes (via the _Config_ class) or either you use the flooding service which allows to know all the nodes which are present in the network. In this case you must set the flag of the ```setConnectionFlooding()``` method to true.
+Concerning multi-hop communications, the library allows to manage it via a hybrid approach. Indeed, due to API limitations, Wi-Fi Direct does not support multipoint communications, however the library allows to connect several Wi-Fi groups by Bluetooth connections. To send a message to a node which is not directly connected, you must not change anything. The library automatically handles this scheme thanks to the AODV protocol. However you need to provide the remote destination node. There exist two approaches to do it: either you define yourself the label address of the nodes (via the _Config_ class) or either you use the flooding service which allows to know all the nodes which are present in the network. In this case you must set the flag of the ```setConnectionFlooding()``` method to true.
 
 And Voila! You have successfully achieved this tutorial. You can now create majestic apps to manage ad hoc network in a very simple way ! This tutorial provides only a high overview of the library. If you want further information, consider the next section. 
 
